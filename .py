@@ -1,4 +1,8 @@
 """
+Joshua Damse (21260291)- JD
+Ben Cholet (21254854)- BC
+Brian Xu (21248850)- BX
+Luke Dobson (21257224)- LD
 Solitaire clone.
 """
 
