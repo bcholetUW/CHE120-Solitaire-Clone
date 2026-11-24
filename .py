@@ -3,6 +3,7 @@ Joshua Damse (21260291)- JD
 Ben Cholet (21254854)- BC
 Brian Xu (21248850)- BX
 Luke Dobson (21257224)- LD
+Note: any comments without initials are from the original code
 Solitaire clone.
 """
 
@@ -208,45 +209,84 @@ class MyGame(arcade.Window):
             self.piles[i][-1].face_up()
 
     def on_draw(self):
-        """Render the screen."""
+        """Render the screen.
+            JD- No input (self is needed to create class functions; it's not a variable)
+            JD- No return statement, only used to create graphics
+        """
         # Clear the screen
         self.clear()
 
         # Draw the mats the cards go on to
+        # JD- from the pile_mat_list list, the draw function 
+        # JD- is used to render the stored information visually
         self.pile_mat_list.draw()
 
         # Draw the cards
+        # JD- just like for the mats, the cards are drawn from their list
         self.card_list.draw()
 
     def pull_to_top(self, card: arcade.Sprite):
-        """Pull card to top of rendering order (last to render, looks on-top)"""
+        """Pull card to top of rendering order (last to render, looks on-top)
+            JD- inputs: card is a card sprite; the use of a colon followed
+            JD-          by arcade.Sprite is a type hint that can be used to
+            JD-          validate if card is of the Sprite type
+           
+            JD- No return statement
+        """
 
         # Remove, and append to the end
         self.card_list.remove(card)
         self.card_list.append(card)
 
     def on_key_press(self, symbol: int, modifiers: int):
-        """User presses key"""
+        """User presses key
+            JD- inputs: symbol is the key that was pressed
+            JD-         modifiers is a special character that can be 
+            JD-         pressed alongside symbol to get a new result (i.e shift, ctrl)
+            JD-         symbol and modifier both have int type hints
+        """
         if symbol == arcade.key.R:
             # Restart
             self.setup()
 
     def on_mouse_press(self, x, y, button, key_modifiers):
-        """Called when the user presses a mouse button."""
+        """Called when the user presses a mouse button.
+            JD- Inputs: x and y are the coordinates of where you clicked
+            JD-         button and key_modifiers are parameters that are 
+            JD-         automatically assigned by Arcade
+            JD-         button is which mouse button you pressed (left, right, middle)
+            JD-         key_modifiers are any keys that used during the clicked that could
+            JD-         modify the input (i.e shift, alt, ctrl)
+
+            JD- No return statement, only used to track where the mouse was pressed
+            JD- and what could be the outcome of that click
+        """
 
         # Get list of cards we've clicked on
+        # JD- get_sprites_at_point is a built-in function from the arcade class
+        # JD- it returns a list of sprites at a given point
+        # JD- in this case, the point is where the mouse was clicked and the sprites 
+        # JD- are the cards at that point stacked on top of each other
         cards = arcade.get_sprites_at_point((x, y), self.card_list)
 
         # Have we clicked on a card?
+        # JD- since get_sprites_at_point returns a list, if the length of
+        # JD- the list is less than zero, there were no sprites where the 
+        # JD- user clicked
         if len(cards) > 0:
             # Might be a stack of cards, get the top one
+            # JD- the top one is the card at the last index, hence the -1 call
             primary_card = cards[-1]
+
+            #JD- assert isinstance is used to verify if primary_card is in the Card class
             assert isinstance(primary_card, Card)
 
             # Figure out what pile the card is in
             pile_index = self.get_pile_for_card(primary_card)
 
             # Are we clicking on the bottom deck, to flip three cards?
+            # JD- clicking on any deck other than the bottom deck picks
+            # JD- up whatever card was clicked
             if pile_index == BOTTOM_FACE_DOWN_PILE:
                 # Flip three cards
                 for i in range(3):
@@ -255,14 +295,19 @@ class MyGame(arcade.Window):
                         break
                     # Get top card
                     card = self.piles[BOTTOM_FACE_DOWN_PILE][-1]
+                    
                     # Flip face up
                     card.face_up()
+                    
                     # Move card position to bottom-right face up pile
                     card.position = self.pile_mat_list[BOTTOM_FACE_UP_PILE].position
+                    
                     # Remove card from face down pile
                     self.piles[BOTTOM_FACE_DOWN_PILE].remove(card)
+                    
                     # Move card to face up list
                     self.piles[BOTTOM_FACE_UP_PILE].append(card)
+                    
                     # Put on top draw-order wise
                     self.pull_to_top(card)
 
