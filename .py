@@ -350,25 +350,27 @@ class MyGame(arcade.Window):
                         self.piles[BOTTOM_FACE_UP_PILE].remove(card)
                         self.piles[BOTTOM_FACE_DOWN_PILE].append(card)
                         card.position = self.pile_mat_list[BOTTOM_FACE_DOWN_PILE].position
-
+    
+    #function searches for target card through a collection of piles and removes it
     def remove_card_from_pile(self, card):
         """Remove card from whatever pile it was in."""
         for pile in self.piles:
             if card in pile:
                 pile.remove(card)
                 break
-
+    #if the self.piles contains the target card, it returns the index, if not, it returns none
     def get_pile_for_card(self, card):
         """What pile is this card in?"""
         for index, pile in enumerate(self.piles):
             if card in pile:
                 return index
-
+    #The function deletes a card from its current location, and moves it to another pile
     def move_card_to_new_pile(self, card, pile_index):
         """Move the card to a new pile"""
         self.remove_card_from_pile(card)
         self.piles[pile_index].append(card)
-
+    
+    #this very large function basiclaly gives the user mouse controls which works by seeking if the cursor sprite and the pile sprites collide
     def on_mouse_release(self, x: float, y: float, button: int, modifiers: int):
         """Called when the user presses a mouse button."""
 
@@ -435,7 +437,7 @@ class MyGame(arcade.Window):
 
         # We are no longer holding cards
         self.held_cards = []
-
+    #this function allows the user to move their mouse cursor by storing the position values of the cursor as floats, and moving card sprites with the cursor if they are being held
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float):
         """User moves mouse"""
 
@@ -444,13 +446,13 @@ class MyGame(arcade.Window):
             card.center_x += dx
             card.center_y += dy
 
-
+#standard main check that causes the game to run if it is being directly executed
 def main():
     """Main function"""
     window = MyGame()
     window.setup()
     arcade.run()
 
-
+#direct boolean logic that allows main to be executed if the game is being run directly as code instead of as an imported module
 if __name__ == "__main__":
     main()
