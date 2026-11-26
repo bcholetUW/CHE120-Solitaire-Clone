@@ -453,6 +453,6 @@ def main():
     window.setup()
     arcade.run()
 
-#direct boolean logic that allows main to be executed if the game is being run directly as code instead of as an imported module
+#direct boolean logic that allows main to be executed if the game is being run directly as code instead of as an imported module-BX
 if __name__ == "__main__":
     main()
