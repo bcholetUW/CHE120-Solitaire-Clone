@@ -89,7 +89,7 @@ class Card(arcade.Sprite):
         self.image_file_name = f":resources:images/cards/card{self.suit}{self.value}.png"
         self.is_face_up = False
         super().__init__(FACE_DOWN_IMAGE, scale)
-
+    
     def face_down(self):
         """Turn card face-down"""
         self.texture = arcade.load_texture(FACE_DOWN_IMAGE)
@@ -105,47 +105,65 @@ class Card(arcade.Sprite):
         """Is this card face down?"""
         return not self.is_face_up
 
-
+#_____________________________BC comments below_____________________________
 class MyGame(arcade.Window):
     """Main application class."""
-
+#BC - Sets up a series of properties for the game by creating a new object type, MyGame, using other parts from the imported arcade module...
+    #... The following properties are for the cards specifically (and their tracking), and are ONLY for initilization...
+    #... hence why they are all set to None.
+    
     def __init__(self):
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
-
+        #BC - Super() calls the code in the arcade module to maintain their use while using functions (like initializing the window above).
+        
         # Sprite list with all the cards, no matter what pile they are in.
+        #BC - reads the sprite image file for cards when initialized and assigns them to a list
         self.card_list: arcade.SpriteList | None = None
 
+        #BC - sets background color for the mat using an arcade-based color picker
         self.background_color = arcade.color.AMAZON
 
         # List of cards we are dragging with the mouse
+        #BC - sets up for having a list of cards under control of the mouse during runtime; initilaization
         self.held_cards = None
 
         # Original location of cards we are dragging with the mouse in case
         # they have to go back.
+        #BC - Sets an original position of a pile of dragged cards as a coordinate in the game window
         self.held_cards_original_position = None
 
-        # Sprite list with all the mats tha cards lay on.
+        # Sprite list with all the mats that cards lay on.
+        #BC - creates a spritelist with the actual sections or areas cards lay on, again to check position and validity
         self.pile_mat_list = None
 
         # Create a list of lists, each holds a pile of cards.
+        #BC - piles are lists of cards in an order; this sets up that functionality for later
         self.piles = None
 
     def setup(self):
         """Set up the game here. Call this function to restart the game."""
-
+#BC - Later calls this function to do a board reset. Much easier than other methods; sets a bunch of values to empty...
+        #...lists, among other things to undo the game board
+        
         # List of cards we are dragging with the mouse
+        #BC - sets up the previous self.held_cards function for gameplay; set to empty list
         self.held_cards = []
 
         # Original location of cards we are dragging with the mouse in case
         # they have to go back.
+        #BC - again sets held cards' og position to an empty list for later modification
         self.held_cards_original_position = []
 
         # ---  Create the mats the cards go on.
 
-        # Sprite list with all the mats tha cards lay on.
+        # Sprite list with all the mats that cards lay on.
+        #BC - initializes the spritesheet for the card mats within the mat 
         self.pile_mat_list: arcade.SpriteList = arcade.SpriteList()
 
         # Create the mats for the bottom face down and face up piles
+        #BC - Sets width, height, and color of the card slots using previously-determined values and the arcade color system...
+        #... also sets location and appends the initilialization list with the pile_mat list...
+        #... Repeats twice for a second card slot in the window
         pile = arcade.SpriteSolidColor(MAT_WIDTH, MAT_HEIGHT, arcade.csscolor.DARK_OLIVE_GREEN)
         pile.position = START_X, BOTTOM_Y
         self.pile_mat_list.append(pile)
@@ -155,12 +173,15 @@ class MyGame(arcade.Window):
         self.pile_mat_list.append(pile)
 
         # Create the seven middle piles
+        #BC - Uses a for loop w/in a range of 7 to repeat similar steps to those above for the seven normal slots...
+        #... with different Y values and multiplicative spacing for X following the index of i
         for i in range(7):
             pile = arcade.SpriteSolidColor(MAT_WIDTH, MAT_HEIGHT, arcade.csscolor.DARK_OLIVE_GREEN)
             pile.position = START_X + i * X_SPACING, MIDDLE_Y
             self.pile_mat_list.append(pile)
 
         # Create the top "play" piles
+        #BC - Again, follows similar steps to those above; instead uses the TOP_Y value
         for i in range(4):
             pile = arcade.SpriteSolidColor(MAT_WIDTH, MAT_HEIGHT, arcade.csscolor.DARK_OLIVE_GREEN)
             pile.position = START_X + i * X_SPACING, TOP_Y
@@ -169,9 +190,13 @@ class MyGame(arcade.Window):
         # --- Create, shuffle, and deal the cards
 
         # Sprite list with all the cards, no matter what pile they are in.
+        #BC - Retrieves the card sprites
         self.card_list = arcade.SpriteList()
 
         # Create every card
+        #BC - For loop retrieving each suit in the suits list; for loop again for values in the values list...
+        #... sets each card using the Card() function (which calls the sprite finder) and sets its location to the start pile...
+        #... and adds it to the card list for each value and suit
         for card_suit in CARD_SUITS:
             for card_value in CARD_VALUES:
                 card = Card(card_suit, card_value, CARD_SCALE)
@@ -179,14 +204,19 @@ class MyGame(arcade.Window):
                 self.card_list.append(card)
 
         # Shuffle the cards
+        #BC - randomly assigns positions in the card list to each card found in the above function using for loops...
+        #... and a random varable maker using the length of the card list as its range; switches positions of each card given a position...
+        #... for however long the list of cards is
         for pos1 in range(len(self.card_list)):
             pos2 = random.randrange(len(self.card_list))
             self.card_list.swap(pos1, pos2)
 
         # Create a list of lists, each holds a pile of cards.
+        #BC - As described, uses piles method to make a list of every list and every entry of the pile count******
         self.piles = [[] for _ in range(PILE_COUNT)]
 
         # Put all the cards in the bottom face-down pile
+        #BC - Sets all of the card to their face down state, appends them to the face down pile, repeats for every card in the list
         for card in self.card_list:
             self.piles[BOTTOM_FACE_DOWN_PILE].append(card)
 
@@ -205,9 +235,11 @@ class MyGame(arcade.Window):
                 self.pull_to_top(card)
 
         # Flip up the top cards
+        #BC - Only flips
         for i in range(PLAY_PILE_1, PLAY_PILE_7 + 1):
             self.piles[i][-1].face_up()
 
+#_____________________________________________________________________________________
     def on_draw(self):
         """Render the screen.
             JD- No input (self is needed to create class functions; it's not a variable)
