@@ -244,6 +244,8 @@ class MyGame(arcade.Window):
             JD-         modifiers is a special character that can be 
             JD-         pressed alongside symbol to get a new result (i.e shift, ctrl)
             JD-         symbol and modifier both have int type hints
+            
+            JD-         No return statement
         """
         if symbol == arcade.key.R:
             # Restart
@@ -282,6 +284,8 @@ class MyGame(arcade.Window):
             assert isinstance(primary_card, Card)
 
             # Figure out what pile the card is in
+            #JD- get_pile_for_card is a built-in Arcade function that works
+            #JD- similarly to the .index() function (returns index of item in list)
             pile_index = self.get_pile_for_card(primary_card)
 
             # Are we clicking on the bottom deck, to flip three cards?
@@ -300,6 +304,9 @@ class MyGame(arcade.Window):
                     card.face_up()
                     
                     # Move card position to bottom-right face up pile
+                    # JD- setting the position of the card to be equal to the
+                    # JD- position of the mat using the .position function will
+                    # JD- appropriately move the card
                     card.position = self.pile_mat_list[BOTTOM_FACE_UP_PILE].position
                     
                     # Remove card from face down pile
@@ -313,38 +320,75 @@ class MyGame(arcade.Window):
 
             elif primary_card.is_face_down:
                 # Is the card face down? In one of those middle 7 piles? Then flip up
+                # JD- the first if statement explicitely checked the bottom left pile
+                # JD- the only other piles that could have face down cards are the middle
+                # JD- seven piles
                 primary_card.face_up()
             else:
                 # All other cases, grab the face-up card we are clicking on
+                # JD- If the card isn't face down, it must either be face up in the 
+                # JD- middle seven piles or in the bottom left face up pile
+
+                # JD- self.held_cards was defined in the __init__
+                # JD- function at the start of the code to be None
+                # JD- it's used as a temporary storage point for held cards
                 self.held_cards = [primary_card]
+                
                 # Save the position
+                # JD- if the user drags the card to a position it can't be placed
+                # JD- it will be returned to its original position
                 self.held_cards_original_position = [self.held_cards[0].position]
+                
                 # Put on top in drawing order
                 self.pull_to_top(self.held_cards[0])
 
                 # Is this a stack of cards? If so, grab the other cards too
+                # JD- grabs every card in a higher index (a.k.a above it)
+                # JD- no if statement required, if there's only one card
+                # JD- the for loop won't run because the upper bound is 
+                # JD- the length of the pile
                 card_index = self.piles[pile_index].index(primary_card)
                 for i in range(card_index + 1, len(self.piles[pile_index])):
                     card = self.piles[pile_index][i]
+
+                    # JD- any additional cards are added to the hand
                     self.held_cards.append(card)
+                    
+                    # JD- all the cards original positions are stored in case 
+                    # JD- dropped at an illegal position
                     self.held_cards_original_position.append(card.position)
+
+                    # JD- the original stack order of the cards must be maintained
+                    # JD- as the loop goes on, the top card keeps getting replaced
+                    # JD- eventually resulting in the same original order
                     self.pull_to_top(card)
 
         else:
             # Click on a mat instead of a card?
             mats = arcade.get_sprites_at_point((x, y), self.pile_mat_list)
 
+            # JD- if the length of mats isn't zero, there were sprites
+            # JD- at the area where the user clicked
             if len(mats) > 0:
                 mat = mats[0]
                 mat_index = self.pile_mat_list.index(mat)
 
                 # Is it our turned over flip mat? and no cards on it?
+                # JD- different from the first length check we did above
+                # JD- since it's checking the collection at the first index
+                # JD- of mats (mat), not mats itself
                 if (
                     mat_index == BOTTOM_FACE_DOWN_PILE
                     and len(self.piles[BOTTOM_FACE_DOWN_PILE]) == 0
                 ):
                     # Flip the deck back over so we can restart
+                    # JD- if the user runs out of cards, the cards
+                    # JD- in the face up bottom left mat can be  
+                    # JD- flipped into the face down bottom left mat
                     temp_list = self.piles[BOTTOM_FACE_UP_PILE].copy()
+
+                    # JD- the list is reversed using the reversed function so that 
+                    # JD- the original order of the cards is maintained
                     for card in reversed(temp_list):
                         card.face_down()
                         self.piles[BOTTOM_FACE_UP_PILE].remove(card)
