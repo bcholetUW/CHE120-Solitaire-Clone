@@ -6,7 +6,7 @@ Luke Dobson (21257224)- LD
 Note: any comments without initials are from the original code
 Solitaire clone.
 """
-
+#_____________________________LD comments below_____________________________
 import random
 
 import arcade
@@ -239,7 +239,7 @@ class MyGame(arcade.Window):
         for i in range(PLAY_PILE_1, PLAY_PILE_7 + 1):
             self.piles[i][-1].face_up()
 
-#_____________________________________________________________________________________
+#_____________________________JD comments below_____________________________
     def on_draw(self):
         """Render the screen.
             JD- No input (self is needed to create class functions; it's not a variable)
@@ -426,7 +426,8 @@ class MyGame(arcade.Window):
                         self.piles[BOTTOM_FACE_UP_PILE].remove(card)
                         self.piles[BOTTOM_FACE_DOWN_PILE].append(card)
                         card.position = self.pile_mat_list[BOTTOM_FACE_DOWN_PILE].position
-    
+
+#_____________________________BX comments below_____________________________
     #function searches for target card through a collection of piles and removes it-BX
     def remove_card_from_pile(self, card):
         """Remove card from whatever pile it was in."""
