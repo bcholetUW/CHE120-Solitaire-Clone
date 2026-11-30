@@ -13,20 +13,30 @@ import arcade
 
 # Screen title and size
 SCREEN_WIDTH = 1024
+# LD - This is creating a variable with a value of 1024 pixels that will alter be called to create the width of the game display
+# LD - A pixel is the tiny boxes that you see when you look very closely...
+# LD - ... at your monitor that make up images on the computer screen.
 SCREEN_HEIGHT = 768
+# LD - Same as for SCREEN_WIDTH, but for the height of the future display
 SCREEN_TITLE = "Drag and Drop Cards"
+# LD - Creates a variable that will later add a title to the game box
 
 # Constants for sizing
 CARD_SCALE = 0.6
-
+# LD - This is making a variable that is a constant for the playing cards size so that their size can be easily edited
 # How big are the cards?
 CARD_WIDTH = 140 * CARD_SCALE
+# LD - Like in SCREEN_WIDTH, but for the width of the card in pixels and multiplied by the constant for the size
 CARD_HEIGHT = 190 * CARD_SCALE
+# LD - Like in SCREEN_HEIGHT, but for the height of the card in pixels and multiplied by the constant for the size
 
 # How big is the mat we'll place the card on?
 MAT_PERCENT_OVERSIZE = 1.25
+# LD - This is creating a variable that is used to scale the size of the background around the card. 
 MAT_HEIGHT = int(CARD_HEIGHT * MAT_PERCENT_OVERSIZE)
+
 MAT_WIDTH = int(CARD_WIDTH * MAT_PERCENT_OVERSIZE)
+
 
 # How much space do we leave as a gap between the mats?
 # Done as a percent of the mat size.
