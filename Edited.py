@@ -62,7 +62,7 @@ MIDDLE_Y = TOP_Y - MAT_HEIGHT - MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
 X_SPACING = MAT_WIDTH + MAT_WIDTH * HORIZONTAL_MARGIN_PERCENT
 
 # Card constants
-CARD_VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+CARD_VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "Joker"]
 CARD_SUITS = ["Kamkar", "Vitelli", "Zim", "Zim"]
 #EDITED
 # JD- new list used to track the green coloured suits
@@ -532,10 +532,8 @@ class MyGame(arcade.Window):
                         )
 
                     #EDITED
-                    #JD- conditional that doesn't allow a king to be dropped on an ace
-                    #JD- since king is at index -1 and ace is at index 0
-                    #JD- if reset_position is True, the card will be moved back to its original position
-                    if self.held_cards[0].value == 'K' and top_card.value == 'A':
+                    #JD- conditional that doesn't allow cards to be dropped on an ace
+                    if top_card.value == 'A':
                         reset_position= True
 
                     #JD- cards must be placed in descending order in the middle piles (king to ace)
@@ -573,6 +571,10 @@ class MyGame(arcade.Window):
                       
                     #JD- cards must be of the same suit to be placed in the top piles
                     if self.held_cards[0].suit != self.piles[pile_index][-1].suit:
+                        reset_position= True
+
+                    #JD- conditional that doesn't allow cards to be dropped on an king
+                    if self.piles[pile_index][-1].suit == "K":
                         reset_position= True
                       
                 #JD- if the top pile is empty, only an ace can be placed
