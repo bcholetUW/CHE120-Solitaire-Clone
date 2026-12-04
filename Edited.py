@@ -589,7 +589,8 @@ class MyGame(arcade.Window):
                     # Move card to card list
                     for card in self.held_cards:
                         self.move_card_to_new_pile(card, pile_index)
-
+                        
+        #JD- if reset_position is true, the card cannot be placed in that pile
         if reset_position:
             # Where-ever we were dropped, it wasn't valid. Reset the each card's position
             # to its original spot.
