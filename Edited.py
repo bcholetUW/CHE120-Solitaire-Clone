@@ -82,7 +82,7 @@ image_file_path_name= image_file_path_name.replace(str(image_file_path.name), ''
 FACE_DOWN_IMAGE = image_file_path_name + 'back.png'
 
 # Constants that represent "what pile is what" for the game
-PILE_COUNT = 13
+PILE_COUNT = 17
 BOTTOM_FACE_DOWN_PILE = 0
 BOTTOM_FACE_UP_PILE = 1
 PLAY_PILE_1 = 2
@@ -92,10 +92,14 @@ PLAY_PILE_4 = 5
 PLAY_PILE_5 = 6
 PLAY_PILE_6 = 7
 PLAY_PILE_7 = 8
-TOP_PILE_1 = 9
-TOP_PILE_2 = 10
-TOP_PILE_3 = 11
-TOP_PILE_4 = 12
+PLAY_PILE_8= 9
+PLAY_PILE_9= 10
+TOP_PILE_1 = 11
+TOP_PILE_2 = 12
+TOP_PILE_3 = 13
+TOP_PILE_4 = 14
+TOP_PILE_5= 15
+TOP_PILE_6= 16
 
 
 class Card(arcade.Sprite):
@@ -225,14 +229,14 @@ class MyGame(arcade.Window):
         # Create the seven middle piles
         #BC - Uses a for loop w/in a range of 7 to repeat similar steps to those above for the seven normal slots...
         #... with different Y values and multiplicative spacing for X following the index of i
-        for i in range(7):
+        for i in range(9):
             pile = arcade.SpriteSolidColor(MAT_WIDTH, MAT_HEIGHT, arcade.csscolor.DARK_OLIVE_GREEN)
             pile.position = START_X + i * X_SPACING, MIDDLE_Y
             self.pile_mat_list.append(pile)
 
         # Create the top "play" piles
         #BC - Again, follows similar steps to those above; instead uses the TOP_Y value
-        for i in range(4):
+        for i in range(6):
             pile = arcade.SpriteSolidColor(MAT_WIDTH, MAT_HEIGHT, arcade.csscolor.DARK_OLIVE_GREEN)
             pile.position = START_X + i * X_SPACING, TOP_Y
             self.pile_mat_list.append(pile)
@@ -272,7 +276,7 @@ class MyGame(arcade.Window):
 
         # - Pull from that pile into the middle piles, all face-down
         # Loop for each pile
-        for pile_no in range(PLAY_PILE_1, PLAY_PILE_7 + 1):
+        for pile_no in range(PLAY_PILE_1, PLAY_PILE_9 + 1):
             # Deal proper number of cards for that pile
             for j in range(pile_no - PLAY_PILE_1 + 1):
                 # Pop the card off the deck we are dealing from
@@ -286,7 +290,7 @@ class MyGame(arcade.Window):
 
         # Flip up the top cards
         #BC - Only flips
-        for i in range(PLAY_PILE_1, PLAY_PILE_7 + 1):
+        for i in range(PLAY_PILE_1, PLAY_PILE_9 + 1):
             self.piles[i][-1].face_up()
 
 #_____________________________JD comments below_____________________________
@@ -520,7 +524,7 @@ class MyGame(arcade.Window):
                 pass
 
             # Is it on a middle play pile?
-            elif PLAY_PILE_1 <= pile_index <= PLAY_PILE_7:
+            elif PLAY_PILE_1 <= pile_index <= PLAY_PILE_9:
                 # Are there already cards there?
                 if len(self.piles[pile_index]) > 0:
                     # Move cards to proper position
@@ -559,7 +563,7 @@ class MyGame(arcade.Window):
                     self.move_card_to_new_pile(card, pile_index)
 
             # Release on top play pile? And only one card held?
-            elif TOP_PILE_1 <= pile_index <= TOP_PILE_4 and len(self.held_cards) == 1:
+            elif TOP_PILE_1 <= pile_index <= TOP_PILE_6 and len(self.held_cards) == 1:
                 #EDITED
                 reset_position = False
                 #JD- if the top pile isn't empty, there are certain conditions that a card
@@ -572,7 +576,7 @@ class MyGame(arcade.Window):
                     #JD- cards must be of the same suit to be placed in the top piles
                     if self.held_cards[0].suit != self.piles[pile_index][-1].suit:
                         reset_position= True
-
+                    
                     #JD- conditional that doesn't allow cards to be dropped on an king
                     if self.piles[pile_index][-1].suit == "K":
                         reset_position= True
@@ -589,7 +593,7 @@ class MyGame(arcade.Window):
                     # Move card to card list
                     for card in self.held_cards:
                         self.move_card_to_new_pile(card, pile_index)
-                        
+        
         #JD- if reset_position is true, the card cannot be placed in that pile
         if reset_position:
             # Where-ever we were dropped, it wasn't valid. Reset the each card's position
