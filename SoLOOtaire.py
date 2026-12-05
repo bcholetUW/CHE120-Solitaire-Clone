@@ -379,8 +379,9 @@ class MyGame(arcade.Window):
             # JD- clicking on any deck other than the bottom deck picks
             # JD- up whatever card was clicked
             if pile_index == BOTTOM_FACE_DOWN_PILE:
-                # Flip three cards
-                for i in range(3):
+                #EDITED
+                # JD- originally fliped three cards, now flips one
+                for i in range(1):
                     # If we ran out of cards, stop
                     if len(self.piles[BOTTOM_FACE_DOWN_PILE]) == 0:
                         break
