@@ -62,11 +62,8 @@ MIDDLE_Y = TOP_Y - MAT_HEIGHT - MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
 X_SPACING = MAT_WIDTH + MAT_WIDTH * HORIZONTAL_MARGIN_PERCENT
 
 # Card constants
-CARD_VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "Joker"]
-CARD_SUITS = ["Kamkar", "Vitelli", "Zim", "Zim"]
-#EDITED
-# JD- new list used to track the green coloured suits
-GREEN_SUITS= ["Kamkar", "Vitelli", "Zim"]
+CARD_VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+CARD_SUITS = ["Kamkar", "Vitelli", "Zim", "Cormier", "Hamilton", "Mahmoudi"]
 
 # If we fan out cards stacked on each other, how far apart to fan them?
 CARD_VERTICAL_OFFSET = CARD_HEIGHT * CARD_SCALE * 0.3
@@ -193,6 +190,10 @@ class MyGame(arcade.Window):
         # Create a list of lists, each holds a pile of cards.
         #BC - piles are lists of cards in an order; this sets up that functionality for later
         self.piles = None
+        
+        #EDITED
+        # JD- new list used to track the green coloured suits
+        self.GREEN_SUITS= ["Kamkar", "Vitelli", "Zim"]
 
     def setup(self):
         """Set up the game here. Call this function to restart the game."""
@@ -539,7 +540,12 @@ class MyGame(arcade.Window):
                     #JD- conditional that doesn't allow cards to be dropped on an ace
                     if top_card.value == 'A':
                         reset_position= True
-
+                    #JD- a green card cannot be placed on a green card
+                    elif self.held_cards[0].suit in self.GREEN_SUITS and top_card.suit in self.GREEN_SUITS:
+                        reset_position= True
+                    #JD- a red card cannot be placed on a red card
+                    elif self.held_cards[0].suit not in self.GREEN_SUITS and top_card.suit not in self.GREEN_SUITS:
+                        reset_position= True
                     #JD- cards must be placed in descending order in the middle piles (king to ace)
                     elif CARD_VALUES.index(self.held_cards[0].value) != (CARD_VALUES.index(top_card.value) - 1):
                         reset_position= True
