@@ -179,7 +179,7 @@ class MyGame(arcade.Window):
         self.wild_suit = None
         
         self.show_joker_selection = False
-        self.show_joker_selection = True
+        
         #BC - sets background color for the mat using an arcade-based color picker
         self.background_color = arcade.color.AMAZON
 
@@ -319,7 +319,9 @@ class MyGame(arcade.Window):
         #BC - Only flips
         for i in range(PLAY_PILE_1, PLAY_PILE_9 + 1):
             self.piles[i][-1].face_up()
-            
+
+        self.show_joker_selection = True
+        
         self.game_completion = False
         self.game_completion_list = []
         
