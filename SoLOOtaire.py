@@ -76,7 +76,7 @@ image_file_path_name= str(image_file_path)
 # JD- remove the 'edited.py' part by using the .name function
 # JD- .name returns the name of the file (edited.py)
 image_file_path_name= image_file_path_name.replace(str(image_file_path.name), '')
-FACE_DOWN_IMAGE = image_file_path_name + 'cards\\back.png'
+FACE_DOWN_IMAGE = image_file_path_name + 'Cards\\back.png'
 
 # Constants that represent "what pile is what" for the game
 PILE_COUNT = 17
@@ -121,9 +121,10 @@ class Card(arcade.Sprite):
         self.image_file_path_name= self.image_file_path_name.replace(str(self.image_file_path.name), '')
         # JD- an f before a string allows variables to be accessed using {}
         if self.is_joker:
-            self.image_name = f"cards\{self.suit}\\Joker.png"
+            self.image_name = f"Cards\{self.suit}\\Joker.png"
         else:
-            self.image_name= f"cards\{self.suit}\{self.value}.png"
+            self.image_name= f"Cards\{self.suit}\{self.value}.png"
+            
         # JD- concatenating the file name and the image name
         self.image_file_name= self.image_file_path_name + self.image_name
         self.is_face_up = False
