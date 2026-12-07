@@ -21,7 +21,7 @@ SCREEN_WIDTH = 1444
 # LD - ... at your monitor that make up images on the computer screen.
 SCREEN_HEIGHT = 772
 # LD - Same as for SCREEN_WIDTH, but for the height of the future display
-SCREEN_TITLE = "Drag and Drop Cards"
+SCREEN_TITLE = "SoLOOtaire"
 # LD - Creates a variable that will later add a title to the game box
 
 # Constants for sizing
@@ -76,7 +76,7 @@ image_file_path_name= str(image_file_path)
 # JD- remove the 'edited.py' part by using the .name function
 # JD- .name returns the name of the file (edited.py)
 image_file_path_name= image_file_path_name.replace(str(image_file_path.name), '')
-FACE_DOWN_IMAGE = image_file_path_name + 'back.png'
+FACE_DOWN_IMAGE = image_file_path_name + 'cards\\back.png'
 
 # Constants that represent "what pile is what" for the game
 PILE_COUNT = 17
@@ -89,26 +89,26 @@ PLAY_PILE_4 = 5
 PLAY_PILE_5 = 6
 PLAY_PILE_6 = 7
 PLAY_PILE_7 = 8
-PLAY_PILE_8= 9
-PLAY_PILE_9= 10
+PLAY_PILE_8 = 9
+PLAY_PILE_9 = 10
 TOP_PILE_1 = 11
 TOP_PILE_2 = 12
 TOP_PILE_3 = 13
 TOP_PILE_4 = 14
-TOP_PILE_5= 15
-TOP_PILE_6= 16
-
+TOP_PILE_5 = 15
+TOP_PILE_6 = 16
+top_stacks = [TOP_PILE_1, TOP_PILE_2, TOP_PILE_3, TOP_PILE_4, TOP_PILE_5, TOP_PILE_6]
 
 class Card(arcade.Sprite):
     """Card sprite"""
 
-    def __init__(self, suit, value, scale=1):
+    def __init__(self, suit, value, scale=1, is_joker = False):
         """Card constructor"""
 
         # Attributes for suit and value
         self.suit = suit
         self.value = value
-
+        self.is_joker = is_joker
         # Image to use for the sprite when face up
         # EDITED
         # JD- finds the entire path, in this case it's
@@ -120,7 +120,10 @@ class Card(arcade.Sprite):
         # JD- .name returns the name of the file (edited.py)
         self.image_file_path_name= self.image_file_path_name.replace(str(self.image_file_path.name), '')
         # JD- an f before a string allows variables to be accessed using {}
-        self.image_name= f"{self.suit}\{self.value}.png"
+        if self.is_joker:
+            self.image_name = f"cards\{self.suit}\\Joker.png"
+        else:
+            self.image_name= f"cards\{self.suit}\{self.value}.png"
         # JD- concatenating the file name and the image name
         self.image_file_name= self.image_file_path_name + self.image_name
         self.is_face_up = False
@@ -170,7 +173,13 @@ class MyGame(arcade.Window):
         # Sprite list with all the cards, no matter what pile they are in.
         #BC - reads the sprite image file for cards when initialized and assigns them to a list
         self.card_list: arcade.SpriteList | None = None
-
+        
+        self.joker_options: arcade.SpriteList | None = None
+        
+        self.wild_suit = None
+        
+        self.show_joker_selection = False
+        self.show_joker_selection = True
         #BC - sets background color for the mat using an arcade-based color picker
         self.background_color = arcade.color.AMAZON
 
@@ -195,9 +204,14 @@ class MyGame(arcade.Window):
         # JD- new list used to track the green coloured suits
         self.GREEN_SUITS= ["Kamkar", "Vitelli", "Zim"]
 
+        #BC - tracks "game completion" (all top stacks are full) - set as "false" at initialization
+        self.game_completion = False
+        self.game_completion_list = None
+        
+        
     def setup(self):
         """Set up the game here. Call this function to restart the game."""
-#BC - Later calls this function to do a board reset. Much easier than other methods; sets a bunch of values to empty...
+        #BC - Later calls this function to do a board reset. Much easier than other methods; sets a bunch of values to empty...
         #...lists, among other things to undo the game board
         
         # List of cards we are dragging with the mouse
@@ -247,7 +261,8 @@ class MyGame(arcade.Window):
         # Sprite list with all the cards, no matter what pile they are in.
         #BC - Retrieves the card sprites
         self.card_list = arcade.SpriteList()
-
+        
+        self.joker_options = arcade.SpriteList()
         # Create every card
         #BC - For loop retrieving each suit in the suits list; for loop again for values in the values list...
         #... sets each card using the Card() function (which calls the sprite finder) and sets its location to the start pile...
@@ -257,7 +272,18 @@ class MyGame(arcade.Window):
                 card = Card(card_suit, card_value, CARD_SCALE)
                 card.position = START_X, BOTTOM_Y
                 self.card_list.append(card)
-
+        
+        for card_suit in CARD_SUITS:
+            joker = Card(card_suit, 0, CARD_SCALE, True)
+            joker.face_up()
+            self.joker_options.append(joker)
+        joker_spacing = 120
+        start_joker_x = self.width / 2 - 300
+        start_joker_y = self. height / 2 + 30
+        
+        for i, joker in enumerate(self.joker_options):
+            joker.center_x = start_joker_x + (i * joker_spacing)
+            joker.center_y = start_joker_y
         # Shuffle the cards
         #BC - randomly assigns positions in the card list to each card found in the above function using for loops...
         #... and a random varable maker using the length of the card list as its range; switches positions of each card given a position...
@@ -285,7 +311,7 @@ class MyGame(arcade.Window):
                 # Put in the proper pile
                 self.piles[pile_no].append(card)
                 # Move card to same position as pile we just put it in
-                card.position = self.pile_mat_list[pile_no].position
+                card.position = self.pile_mat_list[pile_no].position 
                 # Put on top in draw order
                 self.pull_to_top(card)
 
@@ -293,7 +319,10 @@ class MyGame(arcade.Window):
         #BC - Only flips
         for i in range(PLAY_PILE_1, PLAY_PILE_9 + 1):
             self.piles[i][-1].face_up()
-
+            
+        self.game_completion = False
+        self.game_completion_list = []
+        
 #_____________________________JD comments below_____________________________
     def on_draw(self):
         """Render the screen.
@@ -311,9 +340,74 @@ class MyGame(arcade.Window):
         # Draw the cards
         # JD- just like for the mats, the cards are drawn from their list
         self.card_list.draw()
-
+        
+        #Initial "joker selection" menu below:
+        if self.show_joker_selection:
+            arcade.draw_rect_filled(
+                arcade.XYWH(
+                    self.width / 2,
+                    self.height / 2,
+                    self.width,
+                    self. height),
+                (0, 0, 0, 150))
+            arcade.draw_rect_filled(
+                arcade.XYWH(
+                    self.width / 2,
+                    self.height / 2,
+                    800,
+                    350), 
+                arcade.color.WHITE
+                )
+            arcade.draw_text(
+                "Please Select a Suit to Be Wild, or Select None.",
+                self.width / 2,
+                self.height / 2 + 120,
+                arcade.color.PURPLE,
+                24,
+                anchor_x = "center")
+            self.joker_options.draw()
+            arcade.draw_rect_filled(
+                arcade.XYWH(
+                    self.width / 2,
+                    self.height / 2 - 100,
+                    120,
+                    50),
+                arcade.color.DARK_RED)
+            arcade.draw_text(
+                "None",
+                self.width / 2,
+                self.height / 2 - 108,
+                arcade.color.WHITE,
+                24,
+                anchor_x = "center")
+            
+        if self.game_completion:
+                arcade.draw_rect_filled(
+                    arcade.XYWH(
+                        self.width / 2,
+                        self.height / 2,
+                        self.width,
+                        self. height),
+                    (0, 0, 0, 150))
+                arcade.draw_rect_filled(
+                    arcade.XYWH(
+                        self.width / 2,
+                        self.height / 2,
+                        800,
+                        350), 
+                    arcade.color.WHITE
+                    )
+                arcade.draw_text(
+                    "You Won!! \n Press R to Continue",
+                    self.width / 2,
+                    self.height / 2,
+                    arcade.color.PURPLE,
+                    24,
+                    anchor_x = "center")
+    
+            
     def pull_to_top(self, card: arcade.Sprite):
-        """Pull card to top of rendering order (last to render, looks on-top)
+        """Pull card to top of rendering order (last to render,looks on-top)
             JD- inputs: card is a card sprite; the use of a colon followed
             JD-          by arcade.Sprite is a type hint that can be used to
             JD-          validate if card is of the Sprite type
@@ -356,6 +450,19 @@ class MyGame(arcade.Window):
         # JD- it returns a list of sprites at a given point
         # JD- in this case, the point is where the mouse was clicked and the sprites 
         # JD- are the cards at that point stacked on top of each other
+        if self.show_joker_selection:
+            if (self.width / 2 - 60 <= x <= self.width / 2 + 60 and 
+            self.height / 2 - 125 <= y <= self.height / 2 - 75):
+                self.wild_suit = None
+                self.show_joker_selection = False
+                return
+            clicked = arcade.get_sprites_at_point(
+                (x, y),
+                self.joker_options)
+            if clicked:
+                self.wild_suit = clicked[0].suit
+                self.show_joker_selection = False
+            return
         cards = arcade.get_sprites_at_point((x, y), self.card_list)
 
         # Have we clicked on a card?
@@ -375,6 +482,7 @@ class MyGame(arcade.Window):
             #JD- similarly to the .index() function (returns index of item in list)
             pile_index = self.get_pile_for_card(primary_card)
 
+            self.held_cards_original_pile = pile_index
             # Are we clicking on the bottom deck, to flip three cards?
             # JD- clicking on any deck other than the bottom deck picks
             # JD- up whatever card was clicked
@@ -483,6 +591,21 @@ class MyGame(arcade.Window):
                         self.piles[BOTTOM_FACE_DOWN_PILE].append(card)
                         card.position = self.pile_mat_list[BOTTOM_FACE_DOWN_PILE].position
 
+    def check_completion(self):
+        self.complete_list = []
+        for i in top_stacks:
+            if len(self.piles[i]) == 13:
+                self.complete_list.append(True)
+            elif len(self.piles[i]) != 13:
+                self.complete_list.append(False)
+        
+        if self.complete_list == [True, True, True, True, True, True]:
+            self.game_completion = True
+        else:
+            self.game_completion = False
+            
+    
+        
 #_____________________________BX comments below_____________________________
     #function searches for target card through a collection of piles and removes it-BX
     def remove_card_from_pile(self, card):
@@ -541,17 +664,26 @@ class MyGame(arcade.Window):
                     #JD- conditional that doesn't allow cards to be dropped on an ace
                     if top_card.value == 'A':
                         reset_position= True
-                    #JD- a green card cannot be placed on a green card
-                    elif self.held_cards[0].suit in self.GREEN_SUITS and top_card.suit in self.GREEN_SUITS:
-                        reset_position= True
-                    #JD- a red card cannot be placed on a red card
-                    elif self.held_cards[0].suit not in self.GREEN_SUITS and top_card.suit not in self.GREEN_SUITS:
-                        reset_position= True
-                    #JD- cards must be placed in descending order in the middle piles (king to ace)
-                    elif CARD_VALUES.index(self.held_cards[0].value) != (CARD_VALUES.index(top_card.value) - 1):
-                        reset_position= True
+                    elif(self.wild_suit is not None and 
+                         (self.held_cards[0].suit == self.wild_suit or
+                          top_card.suit == self.wild_suit)):
+                        if CARD_VALUES.index(self.held_cards[0].value) != (CARD_VALUES.index(top_card.value) - 1):
+                            reset_position= True
+                        else:
+                            reset_position = False
+                    
                     else:
-                        reset_position= False
+                    #JD- a green card cannot be placed on a green card
+                        if self.held_cards[0].suit in self.GREEN_SUITS and top_card.suit in self.GREEN_SUITS:
+                            reset_position= True
+                        #JD- a red card cannot be placed on a red card
+                        elif self.held_cards[0].suit not in self.GREEN_SUITS and top_card.suit not in self.GREEN_SUITS:
+                            reset_position= True
+                        #JD- cards must be placed in descending order in the middle piles (king to ace)
+                        elif CARD_VALUES.index(self.held_cards[0].value) != (CARD_VALUES.index(top_card.value) - 1):
+                            reset_position= True
+                        else:
+                            reset_position= False
                 else:
                     # Are there no cards in the middle play pile?
                     for i, dropped_card in enumerate(self.held_cards):
@@ -564,10 +696,10 @@ class MyGame(arcade.Window):
                         # Success, don't reset position of cards
                         # JD- if there are no cards in the middle play pile, a card can always be placed there
                         reset_position = False
-
-                for card in self.held_cards:
-                    # Cards are in the right position, but we need to move them to the right list
-                    self.move_card_to_new_pile(card, pile_index)
+                if not reset_position:
+                    for card in self.held_cards:
+                        # Cards are in the right position, but we need to move them to the right list
+                        self.move_card_to_new_pile(card, pile_index)
 
             # Release on top play pile? And only one card held?
             elif TOP_PILE_1 <= pile_index <= TOP_PILE_6 and len(self.held_cards) == 1:
@@ -600,25 +732,23 @@ class MyGame(arcade.Window):
                     # Move card to card list
                     for card in self.held_cards:
                         self.move_card_to_new_pile(card, pile_index)
+                
+                self.check_completion()
         
         #JD- if reset_position is true, the card cannot be placed in that pile
         if reset_position:
             # Where-ever we were dropped, it wasn't valid. Reset the each card's position
             # to its original spot.
-            for pile_index, card in enumerate(self.held_cards):
+            for i, card in enumerate(self.held_cards):
                 #EDITED
-                original_position= self.held_cards_original_position[pile_index]
+                original_position= self.held_cards_original_position[i]
 
-                #JD- determine which mat the card was originally in
-                mats = arcade.get_sprites_at_point(original_position, self.pile_mat_list)
-                original_mat_index= self.pile_mat_list.index(mats[0])
-
-                #JD- return the card to its original pile
-                self.move_card_to_new_pile(card, original_mat_index)
+                self.move_card_to_new_pile(card, self.held_cards_original_pile)
                 card.position = original_position
 
         # We are no longer holding cards
         self.held_cards = []
+        
     #this function allows the user to move their mouse cursor by storing the position values of the cursor as floats, and moving card sprites with the cursor if they are being held-BX
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float):
         """User moves mouse"""
@@ -627,7 +757,7 @@ class MyGame(arcade.Window):
         for card in self.held_cards:
             card.center_x += dx
             card.center_y += dy
-
+            
 #standard main check that causes the game to run if it is being directly executed-BX
 def main():
     """Main function"""
