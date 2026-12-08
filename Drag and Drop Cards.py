@@ -269,7 +269,7 @@ class MyGame(arcade.Window):
             self.card_list.swap(pos1, pos2)
 
         # Create a list of lists, each holds a pile of cards.
-        #BC - As described, uses piles method to make a list of every list and every entry of the pile count******
+        #BC - As described, sets the list of piles to empty lists of lists for later manipulation
         self.piles = [[] for _ in range(PILE_COUNT)]
 
         # Put all the cards in the bottom face-down pile
@@ -279,6 +279,9 @@ class MyGame(arcade.Window):
 
         # - Pull from that pile into the middle piles, all face-down
         # Loop for each pile
+        #BC - Uses another for loop and the play pile variable ranges to deal the cards into the 7 lists for play
+        #... Does so by changing where the various items are in the lists, moving to the correct pile, and then setting
+        #... as face-up and on top. Repeats for every play pile and card space.
         for pile_no in range(PLAY_PILE_1, PLAY_PILE_7 + 1):
             # Deal proper number of cards for that pile
             for j in range(pile_no - PLAY_PILE_1 + 1):
@@ -292,7 +295,8 @@ class MyGame(arcade.Window):
                 self.pull_to_top(card)
 
         # Flip up the top cards
-        #BC - Only flips
+        #BC - Only flips the top card in a for loop of the piles so that the player can see what they are pllaying with.
+        #... Uses an index of an indexed pile to determine which pile to flip, always the last card, which is on top.
         for i in range(PLAY_PILE_1, PLAY_PILE_7 + 1):
             self.piles[i][-1].face_up()
 
