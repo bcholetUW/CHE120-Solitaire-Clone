@@ -385,14 +385,16 @@ class MyGame(arcade.Window):
                 self.pull_to_top(card)
 
         # Flip up the top cards
-        #BC - Only flips
+        #BC - Only flips the top card, but using the last value of an indexed list that is within the range.
         for i in range(PLAY_PILE_1, PLAY_PILE_9 + 1):
             self.piles[i][-1].face_up()
 
         self.show_joker_selection = True
         # LD -Sets the joker selection menu to true everytime the game is setup,
         # LD - meaning that it can be rechosen at the start of each loop.
-        
+
+        #BC - Sets previously empty variables as False and Empty. Used for tracking completion, and this resets it upon game reset, making it...
+        #...possible to have an infinite amount of resets
         self.game_completion = False
         self.game_completion_list = []
         
@@ -474,7 +476,10 @@ class MyGame(arcade.Window):
                 arcade.color.WHITE,
                 24,
                 anchor_x = "center")
-            
+
+
+        #BC - the following creates a text box, as above, when game_completion is True. The function for this is explained later; this commands the player
+        #... to reset the game with R once they complete the top stacks.
         if self.game_completion:
                 arcade.draw_rect_filled(
                     arcade.XYWH(
@@ -698,6 +703,9 @@ class MyGame(arcade.Window):
                         self.piles[BOTTOM_FACE_DOWN_PILE].append(card)
                         card.position = self.pile_mat_list[BOTTOM_FACE_DOWN_PILE].position
 
+    #BC - Function that checks for the length of the stacks on the top of the screen and if it is 13; once it is,
+    #... appends complete_list with True for every pile that has 13 cards. Repeats on every time a card is dropped such
+    #...that it can detect the full stack as soon as it becomes full.
     def check_completion(self):
         self.complete_list = []
         for i in top_stacks:
@@ -705,7 +713,8 @@ class MyGame(arcade.Window):
                 self.complete_list.append(True)
             elif len(self.piles[i]) != 13:
                 self.complete_list.append(False)
-        
+    #BC - easiest way to check every pile list is with the top_stacks variable, containing the values of the TOP_PILES variables
+    #... and using a for loop to check the length of each.
         if self.complete_list == [True, True, True, True, True, True]:
             self.game_completion = True
         else:
