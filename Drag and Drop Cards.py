@@ -1,4 +1,5 @@
 """
+Link to original code: https://api.arcade.academy/en/latest/tutorials/card_game/index.html
 Joshua Damse (21260291)- JD
 Ben Cholet (21254854)- BC
 Brian Xu (21248850)- BX
