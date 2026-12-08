@@ -8,8 +8,14 @@ Solitaire clone.
 """
 #_____________________________LD comments below_____________________________
 import random
+# LD - Imports the random module, which allows for the cards to be shuffled in a 
+# LD - random order each time the game is run. This is import to have the game be 
+# LD - different each time it is played.
 
 import arcade
+# LD - Imports the Arcade module of python to run the game.
+# LD - It contains the basic features needed for the game, including the ability to
+# LD - create the game menu and everything in it
 
 # Screen title and size
 SCREEN_WIDTH = 1024
@@ -34,41 +40,55 @@ CARD_HEIGHT = 190 * CARD_SCALE
 MAT_PERCENT_OVERSIZE = 1.25
 # LD - This is creating a variable that is used to scale the size of the background around the card. 
 MAT_HEIGHT = int(CARD_HEIGHT * MAT_PERCENT_OVERSIZE)
-
+# LD - Creates a constant for the height of the mat, based on the height of the cards and the oversize value
 MAT_WIDTH = int(CARD_WIDTH * MAT_PERCENT_OVERSIZE)
+# LD - Creates a constant for the width of the mat, based on the width of the cards and the oversize value
 
 
 # How much space do we leave as a gap between the mats?
 # Done as a percent of the mat size.
 VERTICAL_MARGIN_PERCENT = 0.10
+# LD - Creates a variable for the vertical gap between row 1 and row 2 for the cards in the top of the game, base on the size of the mat
 HORIZONTAL_MARGIN_PERCENT = 0.10
+# LD - Creates a variable for the horizontal gap between row 1 and row 2 for every map, based on the size of the mat
 
 # The Y of the bottom row (2 piles)
 BOTTOM_Y = MAT_HEIGHT / 2 + MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
+# LD - Sets a variable for the y value of the bottom row of cards, where the deck and deck flip pile are.
 
 # The X of where to start putting things on the left side
 START_X = MAT_WIDTH / 2 + MAT_WIDTH * HORIZONTAL_MARGIN_PERCENT
+# LD - Creates a variable for where the rows of cards will be placed on the x axis.
 
 # The Y of the top row (4 piles)
 TOP_Y = SCREEN_HEIGHT - MAT_HEIGHT / 2 - MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
+# LD - Creates a variable for where the top row of cards will be placed on the y axis.
 
 # The Y of the middle row (7 piles)
 MIDDLE_Y = TOP_Y - MAT_HEIGHT - MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
+# LD - Creates a variable for where the middle row of cards will bepalced on the y axis.
+# LD - Creates a variable for the spacing between the mats for the cards.
 
 # How far apart each pile goes
 X_SPACING = MAT_WIDTH + MAT_WIDTH * HORIZONTAL_MARGIN_PERCENT
+# LD - Creates a variable for the spacing between the mats for the cards.
 
 # Card constants
 CARD_VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+# LD - Creates a list that contains each value for the cards.
 CARD_SUITS = ["Clubs", "Hearts", "Spades", "Diamonds"]
+# LD - Creates a list for the suits of the cards.
 
 # If we fan out cards stacked on each other, how far apart to fan them?
 CARD_VERTICAL_OFFSET = CARD_HEIGHT * CARD_SCALE * 0.3
+# LD - Creates a variable for how much of the card can be seen when it is not the top card in a stack
 
 # Face down image
 FACE_DOWN_IMAGE = ":resources:images/cards/cardBack_red2.png"
+# LD - Creates the artwork for the back of a card, which will show when it is face down.
 
 # Constants that represent "what pile is what" for the game
+# LD - The following lines are variables that give a value to each pile in the game
 PILE_COUNT = 13
 BOTTOM_FACE_DOWN_PILE = 0
 BOTTOM_FACE_UP_PILE = 1
@@ -83,37 +103,64 @@ TOP_PILE_1 = 9
 TOP_PILE_2 = 10
 TOP_PILE_3 = 11
 TOP_PILE_4 = 12
+# LD - these will be used later.
 
 
 class Card(arcade.Sprite):
+    # LD - Creates the class of Card, which means that it can be used later
+    # LD - and it will have every property defined under the class function.
+    # LD - Arcade.Sprite means that it is expecting an argument for the artwork that is used 
+    # LD - for each card
     """Card sprite"""
 
     def __init__(self, suit, value, scale=1):
+         # LD - __init__ is what allows the card class to use each attribute every time it is called.
+        # LD - Basically, every time that Card is used, this will run and create everything under it for 
+        # LD - that call of card.
+        # LD - Self is used for this instance of the card class, and helps call each attribute.
+        # LD - Suit and Value create the Suit and Value for each card, and
+        # LD - scale = 1 means that the image is to be kept at its normal size, without editing it further.
         """Card constructor"""
 
         # Attributes for suit and value
         self.suit = suit
+        # LD - Defines self.suit as the same as suit
         self.value = value
-
+        # LD - Defines self.value as the same as value
+        
         # Image to use for the sprite when face up
         self.image_file_name = f":resources:images/cards/card{self.suit}{self.value}.png"
+        # LD - Sets the artwork for the face up cards, based on their suit and value.
         self.is_face_up = False
+        # LD - Sets the base value for if a card is face up to be false.
         super().__init__(FACE_DOWN_IMAGE, scale)
+        # LD - Runs the base __init__ then adds these features after that is done.
+        # LD - FACE_DOWN_IMAGE is the back art of the card, and scale is the size multiplier.
     
     def face_down(self):
         """Turn card face-down"""
         self.texture = arcade.load_texture(FACE_DOWN_IMAGE)
+        # LD - Sets the artwork for the card to be the artwork for the back of the card
+        # LD - when a card is face down
         self.is_face_up = False
+        # LD - Sets the value which checks if the card is face up to be false.
 
     def face_up(self):
         """Turn card face-up"""
         self.texture = arcade.load_texture(self.image_file_name)
+        # LD - Sets the artwork for a face up card to be the artwork for that card, as defined in 
+        # LD - self.image_file_name.
         self.is_face_up = True
+        # LD - Sets the value for if a card is face up or not to true.
 
     @property
+    # LD - Allows the following function to run at the instant it is called for, with the need for the 
+    # LD - () after it.
     def is_face_down(self):
         """Is this card face down?"""
         return not self.is_face_up
+        # LD - Returns the opposite of a check of whether the card is face up, meaning that if the 
+        # LD - card is face up, this will return false.
 
 #_____________________________BC comments below_____________________________
 class MyGame(arcade.Window):
