@@ -89,8 +89,8 @@ CARD_VERTICAL_OFFSET = CARD_HEIGHT * CARD_SCALE * 0.3
 image_file_path= Path(__file__)
 # JD- copy variable used for string manipulation
 image_file_path_name= str(image_file_path)
-# JD- remove the 'edited.py' part by using the .name function
-# JD- .name returns the name of the file (edited.py)
+# JD- remove the 'SoLOOtaire.py' part by using the .name function
+# JD- .name returns the name of the file (SoLOOtaire.py)
 image_file_path_name= image_file_path_name.replace(str(image_file_path.name), '')
 FACE_DOWN_IMAGE = image_file_path_name + 'Cards\\back.png'
 
@@ -147,13 +147,12 @@ class Card(arcade.Sprite):
         # LD - status are the same as what they were defined as when the class was called.
         # Image to use for the sprite when face up
         # EDITED
-        # JD- finds the entire path, in this case it's
-        # JD- C:\Users\joshu\OneDrive\CHE120\Final project\edited.py
+        # JD- finds the entire path
         self.image_file_path= Path(__file__)
         # JD- copy variable used for string manipulation
         self.image_file_path_name= str(self.image_file_path)
-        # JD- remove the 'edited.py' part by using the .name function
-        # JD- .name returns the name of the file (edited.py)
+        # JD- remove the 'SoLOOtaire.py' part by using the .name function
+        # JD- .name returns the name of the file (SoLOOtaire.py)
         self.image_file_path_name= self.image_file_path_name.replace(str(self.image_file_path.name), '')
         # JD- an f before a string allows variables to be accessed using {}
         if self.is_joker:
