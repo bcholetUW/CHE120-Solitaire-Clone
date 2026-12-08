@@ -11,8 +11,14 @@ Solitaire clone.
 from pathlib import Path
 
 import random
+# LD - Imports the random module, which allows for the cards to be shuffled in a 
+# LD - random order each time the game is run. This is import to have the game be 
+# LD - different each time it is played.
 
 import arcade
+# LD - Imports the Arcade module of python to run the game.
+# LD - It contains the basic features needed for the game, including the ability to
+# LD - create the game menu and everything in it
 
 # Screen title and size
 SCREEN_WIDTH = 1444
@@ -37,36 +43,46 @@ CARD_HEIGHT = 240 * CARD_SCALE
 MAT_PERCENT_OVERSIZE = 1.15
 # LD - This is creating a variable that is used to scale the size of the background around the card. 
 MAT_HEIGHT = int(CARD_HEIGHT * MAT_PERCENT_OVERSIZE)
-
+# LD - Creates a constant for the height of the mat, based on the height of the cards and the oversize value
 MAT_WIDTH = int(CARD_WIDTH * MAT_PERCENT_OVERSIZE)
-
+# LD - Creates a constant for the width of the mat, based on the width of the cards and the oversize value
 
 # How much space do we leave as a gap between the mats?
 # Done as a percent of the mat size.
 VERTICAL_MARGIN_PERCENT = 0.10
+# LD - Creates a variable for the vertical gap between row 1 and row 2 for the cards in the top of the game, base on the size of the mat
 HORIZONTAL_MARGIN_PERCENT = 0.15
+# LD - Creates a variable for the horizontal gap between row 1 and row 2 for every map, based on the size of the mat
 
 # The Y of the bottom row (2 piles)
 BOTTOM_Y = MAT_HEIGHT / 2 + MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
+# LD - Sets a variable for the y value of the bottom row of cards, where the deck and deck flip pile are.
 
 # The X of where to start putting things on the left side
 START_X = MAT_WIDTH / 2 + MAT_WIDTH * HORIZONTAL_MARGIN_PERCENT
+# LD - Creates a variable for where the rows of cards will be placed on the x axis.
 
 # The Y of the top row (4 piles)
 TOP_Y = SCREEN_HEIGHT - MAT_HEIGHT / 2 - MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
+# LD - Creates a variable for where the top row of cards will be placed on the y axis.
 
 # The Y of the middle row (7 piles)
 MIDDLE_Y = TOP_Y - MAT_HEIGHT - MAT_HEIGHT * VERTICAL_MARGIN_PERCENT
+# LD - Creates a variable for where the middle row of cards will bepalced on the y axis.
 
 # How far apart each pile goes
 X_SPACING = MAT_WIDTH + MAT_WIDTH * HORIZONTAL_MARGIN_PERCENT
+# LD - Creates a variable for the spacing between the mats for the cards.
 
 # Card constants
 CARD_VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+# LD - Creates a list that contains each value for the cards that will appear in play area.
 CARD_SUITS = ["Kamkar", "Vitelli", "Zim", "Cormier", "Hamilton", "Mahmoudi"]
+# LD - Creates a list for the suits of the cards, including the jokers.
 
 # If we fan out cards stacked on each other, how far apart to fan them?
 CARD_VERTICAL_OFFSET = CARD_HEIGHT * CARD_SCALE * 0.3
+# LD - Creates a variable for how much of the card can be seen when it is not the top card in a stack
 
 #EDITED
 # Face down image
@@ -79,6 +95,7 @@ image_file_path_name= image_file_path_name.replace(str(image_file_path.name), ''
 FACE_DOWN_IMAGE = image_file_path_name + 'Cards\\back.png'
 
 # Constants that represent "what pile is what" for the game
+# LD - The following lines are variables that give a value to each pile in the game
 PILE_COUNT = 17
 BOTTOM_FACE_DOWN_PILE = 0
 BOTTOM_FACE_UP_PILE = 1
@@ -97,18 +114,37 @@ TOP_PILE_3 = 13
 TOP_PILE_4 = 14
 TOP_PILE_5 = 15
 TOP_PILE_6 = 16
+# LD - these will be used later.
 top_stacks = [TOP_PILE_1, TOP_PILE_2, TOP_PILE_3, TOP_PILE_4, TOP_PILE_5, TOP_PILE_6]
+# LD - Creates a list of the 6 piles that are in the top row
 
 class Card(arcade.Sprite):
+    # LD - Creates the class of Card, which means that it can be used later
+    # LD - and it will have every property defined under the class function.
+    # LD - Arcade.Sprite means that it is expecting an argument for the artwork that is used 
+    # LD - for each card.
     """Card sprite"""
 
     def __init__(self, suit, value, scale=1, is_joker = False):
+        # LD - __init__ is what allows the card class to use each attribute every time it is called.
+        # LD - Basically, every time that Card is used, this will run and create everything under it for 
+        # LD - that call of card.
+        # LD - Self is used for this instance of the card class, and helps call each attribute.
+        # LD - Suit and Value create the Suit and Value for each card, while is_joker = False
+        # LD - sets the default to be that a card is not a joker, which is important as
+        # LD - jokers have special code that should only run for a joker.
+        # LD - scale = 1 means that the image is to be kept at its normal size, without editing it further.
         """Card constructor"""
 
         # Attributes for suit and value
         self.suit = suit
+        # LD - Defines self.suit as the same as suit
         self.value = value
+        # LD - Defines self.value as the same as value
         self.is_joker = is_joker
+        # LD - Defines self.is_joker as the same value as is_joker.
+        # LD - These lat three lines mean that while the card class is called, this instances suit, value, and is_joker
+        # LD - status are the same as what they were defined as when the class was called.
         # Image to use for the sprite when face up
         # EDITED
         # JD- finds the entire path, in this case it's
@@ -121,10 +157,14 @@ class Card(arcade.Sprite):
         self.image_file_path_name= self.image_file_path_name.replace(str(self.image_file_path.name), '')
         # JD- an f before a string allows variables to be accessed using {}
         if self.is_joker:
+            # LD - Checks if the card is a joker, and if it is, runs the next line.
             self.image_name = f"Cards\{self.suit}\\Joker.png"
+            # LD - Sets the image_name value for a card to the joker for that suit, meaning that the 
+            # LD - joker's artwork will appear in that spot.
         else:
+            # LD - Runs for all none joker cards
             self.image_name= f"Cards\{self.suit}\{self.value}.png"
-            
+            # LD - and gives them their respective artwork based on the suit and the value.
         # JD- concatenating the file name and the image name
         self.image_file_name= self.image_file_path_name + self.image_name
         self.is_face_up = False
@@ -138,7 +178,10 @@ class Card(arcade.Sprite):
     def face_down(self):
         """Turn card face-down"""
         self.texture = arcade.load_texture(FACE_DOWN_IMAGE)
+        # LD - Sets the artwork for the card to be the artwork for the back of the card
+        # LD - when a card is face down
         self.is_face_up = False
+        # LD - Sets the value which checks if the card is face up to be false.
 
         #EDITED
         #JD- setting the size of the cards
@@ -148,7 +191,10 @@ class Card(arcade.Sprite):
     def face_up(self):
         """Turn card face-up"""
         self.texture = arcade.load_texture(self.image_file_name)
+        # LD - Sets the artwork for a face up card to be the artwork for that card, as defined in 
+        # LD - self.image_file_name.
         self.is_face_up = True
+        # LD - Sets the value for if a card is face up or not to true.
 
         #EDITED
         #JD- setting the size of the cards
@@ -156,9 +202,13 @@ class Card(arcade.Sprite):
         self.height= CARD_HEIGHT
 
     @property
+    # LD - Allows the following function to run at the instant it is called for, with the need for the 
+    # LD - () after it.
     def is_face_down(self):
         """Is this card face down?"""
         return not self.is_face_up
+        # LD - Returns the opposite of a check of whether the card is face up, meaning that if the 
+        # LD - card is face up, this will return false.
 
 #_____________________________BC comments below_____________________________
 class MyGame(arcade.Window):
@@ -175,11 +225,15 @@ class MyGame(arcade.Window):
         #BC - reads the sprite image file for cards when initialized and assigns them to a list
         self.card_list: arcade.SpriteList | None = None
         
+        
         self.joker_options: arcade.SpriteList | None = None
+        # LD - Reads the sprite image file for the jokers specifically, and assigns them to a list
         
         self.wild_suit = None
-        
+        # LD - Creates a variable for if a suit is wild or not, set to None as a base since no joker has been choosen
         self.show_joker_selection = False
+        # LD - Sets the show joker selection window to be false at the start.
+        # LD - This is changed later.
         
         #BC - sets background color for the mat using an arcade-based color picker
         self.background_color = arcade.color.AMAZON
@@ -264,6 +318,7 @@ class MyGame(arcade.Window):
         self.card_list = arcade.SpriteList()
         
         self.joker_options = arcade.SpriteList()
+        # LD - Retrives the joker sprites
         # Create every card
         #BC - For loop retrieving each suit in the suits list; for loop again for values in the values list...
         #... sets each card using the Card() function (which calls the sprite finder) and sets its location to the start pile...
@@ -271,20 +326,33 @@ class MyGame(arcade.Window):
         for card_suit in CARD_SUITS:
             for card_value in CARD_VALUES:
                 card = Card(card_suit, card_value, CARD_SCALE)
+                # LD - This check does not include something for is_joker, as it is set to false by default,
+                # LD - meaning that if nothing is put there, it will be false.
                 card.position = START_X, BOTTOM_Y
                 self.card_list.append(card)
         
         for card_suit in CARD_SUITS:
+            # LD - Loops through the suits in the list
             joker = Card(card_suit, 0, CARD_SCALE, True)
+            # LD - and assigns the joker to be the card with value 0 and makes is_joker true.
             joker.face_up()
+            # LD - Sets the joker to be face up
             self.joker_options.append(joker)
+            # LD - Adds that suits joker to the list of options for jokers
         joker_spacing = 120
+        # LD - Creates a custom spacing for jokers of 120 pixels
         start_joker_x = self.width / 2 - 300
+        # LD - Sets a custom starting x value for the jokers
         start_joker_y = self. height / 2 + 30
+        # LD - Sets a custom starting y value for the jokers
+        # LD - These last two are helpful when creating the joker menu
         
         for i, joker in enumerate(self.joker_options):
+            # LD - Loops through list of options for jokers and displays them in their listed order. i is the index on the list.
             joker.center_x = start_joker_x + (i * joker_spacing)
+            # LD - with the center x value for the jokers being the start + i * the spacing between jokers
             joker.center_y = start_joker_y
+            # LD - Sets the center y value for the joker to be the same as the starting y value, as there is only one row for jokers
         # Shuffle the cards
         #BC - randomly assigns positions in the card list to each card found in the above function using for loops...
         #... and a random varable maker using the length of the card list as its range; switches positions of each card given a position...
@@ -322,6 +390,8 @@ class MyGame(arcade.Window):
             self.piles[i][-1].face_up()
 
         self.show_joker_selection = True
+        # LD -Sets the joker selection menu to true everytime the game is setup,
+        # LD - meaning that it can be rechosen at the start of each loop.
         
         self.game_completion = False
         self.game_completion_list = []
@@ -344,35 +414,56 @@ class MyGame(arcade.Window):
         # JD- just like for the mats, the cards are drawn from their list
         self.card_list.draw()
         
-        #Initial "joker selection" menu below:
+        # LD - Below is the setup for the menu where the joker is chosen:
         if self.show_joker_selection:
+            # LD - Checks if joker selection is true, and if it is, runs the following:
             arcade.draw_rect_filled(
+                # LD - Uses arcade's built in function to draw a rectange as the backdrop for the joker menu
                 arcade.XYWH(
+                    # LD - This is arcade's built in function to define the rectangle that draw_rect_filled will draw.
                     self.width / 2,
+                    # LD - This is the center of the rectangle on the x axis, which is the center of the x axis
                     self.height / 2,
+                    # LD - This is the center of the rectangle on the y axis, which is the center of the y axis
                     self.width,
+                    # LD - This is the total width of the rectangle, which is the entire game screen
                     self. height),
+                    # LD - This is the total height of the rectangle, which is the entire game screen
                 (0, 0, 0, 150))
+            # LD - 0, 0, 0 are the RGB values which determine the colour of the rectange, and 0, 0, 0 is black. 150 sets the 
+            # LD - opacity of the rectange, where 0 is not at all, and 255 is completely. 150 was a nice rounnd value that highlighted
+            # LD - the focus well without drawing after the ability to see what is there.
             arcade.draw_rect_filled(
                 arcade.XYWH(
                     self.width / 2,
                     self.height / 2,
                     800,
+                    # LD - Like earlier, this is the total width of the rectangle, but this time it is set to be 800 pixels exactly
                     350), 
+                    # LD - Like earlier, this is the toal height of the rectangle, but this time it is set to be 350 pixels exactly
                 arcade.color.WHITE
+                # LD - Sets the colour of this rectangle to be white. This is used instead of the RGB selection as I want it to be fully opaque
+                # LD - and this is the easy way to do that.
                 )
             arcade.draw_text(
+                # LD - This is arcade's built in text drawing function, it functions similar to a print except it
+                # LD - has a specific location on the screen
                 "Please Select a Suit to Be Wild, or Select None.",
                 self.width / 2,
                 self.height / 2 + 120,
+                # LD - Sets the height of this text to be 120 pixels above the center of the screen.
                 arcade.color.PURPLE,
                 24,
+                # LD - Sets the font size to be 24
                 anchor_x = "center")
+                # LD -Forces the text to be centered.
             self.joker_options.draw()
+            # LD - Draws the joker options into the white box, at the spacing and parameters defined above
             arcade.draw_rect_filled(
                 arcade.XYWH(
                     self.width / 2,
                     self.height / 2 - 100,
+                    # LD -Sets the center of this box to be 100 pixels below the center of the y axis
                     120,
                     50),
                 arcade.color.DARK_RED)
@@ -456,15 +547,28 @@ class MyGame(arcade.Window):
         if self.show_joker_selection:
             if (self.width / 2 - 60 <= x <= self.width / 2 + 60 and 
             self.height / 2 - 125 <= y <= self.height / 2 - 75):
+                # LD - Checks if the place where the mouse was clicked was in the range of 60 pixels on either side of the center
+                # LD - of the x values and between 125 and 75 pixels below the center of the y values,
+                # LD - which is the exact range for the box that contains the option for None.
+                # LD - This is but at the start to ensure that it does not run later.
                 self.wild_suit = None
+                # LD - If None is clicked, the wild suit is set to none,
                 self.show_joker_selection = False
+                # LD - and the joker selection window disappears as it is set to false
                 return
+                # LD - Then the function ends so that is this goes away.
             clicked = arcade.get_sprites_at_point(
+                # LD - Assigns to a variable the sprite which was clicked on at the (x, y) coordinate where the mouse was clicked
                 (x, y),
+                # LD - Used to check the specific (x, y) coordinate that the mouse was clicked
                 self.joker_options)
+                # LD - and which joker from the list of options for jokers was clicked
             if clicked:
+                # LD - If there is a value assigned to clicked, the following will run:
                 self.wild_suit = clicked[0].suit
+                # LD - Sets the wild suit to be the suit at index 0 of clicked
                 self.show_joker_selection = False
+                # LD - and removes the joker selection menu.
             return
         cards = arcade.get_sprites_at_point((x, y), self.card_list)
 
@@ -670,10 +774,18 @@ class MyGame(arcade.Window):
                     elif(self.wild_suit is not None and 
                          (self.held_cards[0].suit == self.wild_suit or
                           top_card.suit == self.wild_suit)):
+                        # LD - Checks whether every condition for a wild suit is true, meaning if there is a wild suit,
+                        # LD - if the held card at the back is the wild suit or if the top card on the stack is the
+                        # LD - wild suit.
                         if CARD_VALUES.index(self.held_cards[0].value) != (CARD_VALUES.index(top_card.value) - 1):
+                            # LD - Checks if the value of the first held card is not equal to 1 less than the top card in the stack
+                            # LD - and if it is not 1 less than the top card, it runs the next line.
                             reset_position= True
+                            # LD - Resets the cards position if the values are the same, and does not allow the cards to be placed
+                            # LD - as the condition of the cards being played in decending order from king to 2 is not met.
                         else:
                             reset_position = False
+                            # LD - Allows the card to be placed if the value of tthe held card is one less than the value of the top card.
                     
                     else:
                     #JD- a green card cannot be placed on a green card
